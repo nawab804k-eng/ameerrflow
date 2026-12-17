@@ -1,0 +1,28 @@
+name: Build AmeerFlow APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Download project
+        run: |
+          curl -L -o ameerflow.zip "https://muse.ai/files/1445990385273551/1209958394875496/fs93oq7pqf393u1551xgsydi/ameerflow.zip"
+          unzip -q ameerflow.zip
+      - name: Build APK
+        working-directory: ameerflow/app
+        run: |
+          flutter create --platforms=android --project-name ameerflow --org com.ameerflow .
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ameerflow-apk
+          path: ameerflow/app/build/app/outputs/flutter-apk/app-release.apk
